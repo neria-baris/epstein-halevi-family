@@ -3,7 +3,7 @@
 <style>
 :root{--paper:#f5f8fb;--ink:#25221d;--soft:#5a6470;--line:#d2dbe4;--e:#2f6f73;--h:#b07a1e;--i:#a3483a;--s:#64752f;--r:#1d6d96;--a:#6b4e86;--q:#7a6f5c;--c:#9c5b6e;--k:#4a4238;color-scheme:light}
 *{box-sizing:border-box}html{background:var(--paper)}.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}.bg i{position:absolute;inset:0;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 78% 12%,color-mix(in srgb,var(--f) 11%,transparent),transparent 62%),var(--u,none) calc(50% + var(--dx,0px)) 50%/cover}.bg .on{opacity:1}@media(prefers-reduced-motion:reduce){.bg i{transition:opacity .6s}}.bg .fly{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--paper)}.fly canvas{position:absolute;inset:0;width:100%;height:100%}.fdr{position:absolute;inset:0;overflow:hidden}.fdr img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform,opacity;-webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent)}.fll{position:absolute;inset:0;font:12px/1.2 "Segoe UI",Arial,sans-serif}.fll span{position:absolute;transform:translate(-50%,-140%);white-space:nowrap;color:#5d7186;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper)}.fll .fp{color:var(--f);font-weight:600;font-size:13px}.fll .fp::after,.fll .fe::after{content:"";position:absolute;left:50%;top:100%;width:6px;height:6px;margin:4px 0 0 -3px;border-radius:50%;background:currentColor}.fll .dn{transform:translate(-50%,45%)}.fll .dn::after{top:auto;bottom:100%;margin-bottom:4px}.fll .fe{font-size:19px;font-weight:700;color:var(--ink)}.fll .fe::after{width:11px;height:11px;margin:4px 0 0 -5.5px;background:var(--f);box-shadow:0 0 0 3px #fff}.fll b{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--f);box-shadow:0 0 0 3px #fff,0 1px 6px #0005}
-.hop{height:calc(160vh/var(--z,1));pointer-events:none}.hop+.sc{margin-top:0}.hopc,#panel .hopc{position:sticky;top:calc(78vh/var(--z,1));margin:calc(30vh/var(--z,1)) auto 0;width:fit-content;max-width:92%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 14px;font-weight:600;box-shadow:0 1px 5px #0002}
+#panel .fam{border-inline-start:0;padding-inline-start:0}.hop{height:calc(160vh/var(--z,1));pointer-events:none}.hop+.sc{margin-top:0}.hopc,#panel .hopc{position:sticky;top:calc(78vh/var(--z,1));margin:calc(30vh/var(--z,1)) auto 0;width:fit-content;max-width:92%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 14px;font-weight:600;box-shadow:0 1px 5px #0002}
 body{margin:0;color:var(--ink);font:16px/1.65 "Segoe UI",Arial,sans-serif;padding-bottom:76px}
 h1,h2,h3{font-family:"Frank Ruhl Libre","David Libre",David,"Times New Roman",serif;line-height:1.2;margin:0}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:inherit}
@@ -309,7 +309,14 @@ const izoom=([x0,y0,w0],[x1,y1,w1],q)=>{const q2=q*q,dx=x1-x0,dy=y1-y0,d=Math.hy
  return t=>{const s=t*S;return [w0/(q2*d)*(Math.cosh(r0)*Math.tanh(q*s+r0)-Math.sinh(r0)),w0*Math.cosh(r0)/Math.cosh(q*s+r0)]}};
 // A street drawing on the map (make_lines.py: 1600×1200 px, 600 px per dy degrees of latitude): centre and size in [lon, mercator].
 const lnk=k=>LG[k]?k:LG[LA[k]]?LA[k]:"",lgr=k=>{const [la,lo,dy]=LG[k],c=Math.cos(la*Math.PI/180);return [lo,my(la),dy*8/3/c,2*dy/c]};
-let HQ=0,GP;const hopsSoon=(root,bg,c)=>{cancelAnimationFrame(HQ);HQ=requestAnimationFrame(()=>hops(root,bg,c))};
+function mapBase(q,P,x,y,k,w,h,paper){q.fillStyle="#e2ecf5";q.fillRect(0,0,w,h);q.setTransform(k,0,0,k,-x*k,-y*k);q.lineJoin=q.lineCap="round";
+ q.fillStyle=paper;q.fill(P[0]);q.fillStyle="#e2ecf5";q.fill(P[3]);q.lineWidth=1.3/k;q.strokeStyle="rgba(79,134,184,.6)";q.stroke(P[0]);q.lineWidth=1/k;q.stroke(P[3]);
+ q.lineWidth=Math.min(1.6,Math.max(.6,k/60))/k;q.strokeStyle="rgba(79,134,184,.5)";q.stroke(P[2]);q.setLineDash([5/k,4/k]);q.lineWidth=1/k;q.strokeStyle="rgba(79,134,184,.4)";q.stroke(P[1])}
+let MW,MJ=0,GP;const MQ={},PAPER=()=>getComputedStyle(document.documentElement).getPropertyValue("--paper").trim()||"#f5f8fb";
+function mapJob(r,done){if(MW===undefined)try{MW=new Worker(URL.createObjectURL(new Blob([`const mapBase=${mapBase};let P;onmessage=e=>{const d=e.data;if(d.geo){P=d.geo.map(x=>new Path2D(x));return}const c=new OffscreenCanvas(d.w,d.h);mapBase(c.getContext("2d"),P,d.x,d.y,d.k,d.w,d.h,d.paper);const b=c.transferToImageBitmap();postMessage({id:d.id,b},[b])}`],{type:"text/javascript"})));MW.onmessage=e=>{MQ[e.data.id]?.[1](e.data.b);delete MQ[e.data.id]};MW.onerror=()=>{MW=null;for(const i in MQ){const [q,d]=MQ[i];delete MQ[i];mapJob(q,d)}};MW.postMessage({geo:[GEO.land,GEO.bord,GEO.riv,GEO.lake]})}catch(e){MW=null}
+ if(MW){const id=++MJ;MQ[id]=[r,done];MW.postMessage({...r,id});return}
+ GP=GP||[GEO.land,GEO.bord,GEO.riv,GEO.lake].map(d=>new Path2D(d));const c=document.createElement("canvas");c.width=r.w;c.height=r.h;mapBase(c.getContext("2d"),GP,r.x,r.y,r.k,r.w,r.h,r.paper);done(c)}
+let HQ=0;const hopsSoon=(root,bg,c)=>{cancelAnimationFrame(HQ);HQ=requestAnimationFrame(()=>hops(root,bg,c))};
 function hops(root,bg,c){const H=innerHeight,W=innerWidth,h=[...root.querySelectorAll(".hop")].find(x=>{const r=x.getBoundingClientRect();return r.bottom>0&&r.top<2*H});let f=bg.querySelector(".fly");if(!h)return f&&f.remove();
  const a=h.dataset.a,b=h.dataset.b,A=gxy(a),B=gxy(b),ka=lnk(a),kb=lnk(b),r=h.getBoundingClientRect(),key=a+">"+b;c=h.closest("[data-c]")?.dataset.c||c||"e";
  if(!f||f.dataset.k!=key){f?.remove();f=document.createElement("div");f.className="fly";f.dataset.k=key;f.innerHTML=`<canvas></canvas><div class="fdr"></div><div class="fll" aria-hidden="true"></div>`;f.D={};bg.append(f)}
@@ -319,18 +326,17 @@ function hops(root,bg,c){const H=innerHeight,W=innerWidth,h=[...root.querySelect
  const sc=Math.max(W/1600,H/1200),view=k=>{if(!k)return null;const [x,y,w]=lgr(k);return [x,y,w*W/(1600*sc)]},VA=view(ka)||[...A,.12],VB=view(kb)||[...B,.12];
  const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||1e-6,off=[dy*.15,-dx*.15],qb=(P,Q,t)=>[0,1].map(i=>(1-t)*(1-t)*P[i]+2*(1-t)*t*((P[i]+Q[i])/2+off[i])+t*t*Q[i]),wq=Math.max(3,1.35*Math.max(Math.abs(dx),Math.abs(dy)*W/H)+.15*d);
  // rho (the depth of the pull-back) is the smallest that shows both ends at the top of the flight, on this screen.
- let zi;for(let q=1.2;q<5;q+=.2){zi=izoom(VA,VB,q);if(zi(.5)[1]>=wq)break}const tg=sm(.05*H,.95*H-r.height,r.top),tt=f.tc=f.tc==null?tg:f.tc+(tg-f.tc)*.22;if(Math.abs(tg-tt)>.001)hopsSoon(root,bg,c);let [u,w]=zi(tt);if(RM.matches){u=.5;w=Math.max(VA[2],wq)}
+ let zi;for(let q=1.2;q<5;q+=.2){zi=izoom(VA,VB,q);if(zi(.5)[1]>=wq)break}const tg=sm(.05*H,.95*H-r.height,r.top),tt=f.tc=f.tc==null?tg:f.tc+(tg-f.tc)*.16;if(Math.abs(tg-tt)>.001)hopsSoon(root,bg,c);let [u,w]=zi(tt);if(RM.matches){u=.5;w=Math.max(VA[2],wq)}
  const ctr=RM.matches?[(A[0]+B[0])/2,(A[1]+B[1])/2]:qb(VA,VB,u),s=W/w,X=q=>(q[0]-ctr[0])*s+W/2,Y=q=>(q[1]-ctr[1])*s+H/2,sig=[W,H,ctr,w].join();if(f.dataset.t==sig)return;f.dataset.t=sig;
- // The outlines: sea a shade of the page's blue, land the page itself; coasts, rivers, lakes and borders in the drawings' blue.
- // They are drawn into an image twice the screen, again only when the zoom has changed by half or the view leaves it; each frame
- // only places that image (fast), then draws the way on top.
- const cv=f.firstChild,dp=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(W*dp)||cv.height!=Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
- const g=cv.getContext("2d"),col=getComputedStyle(f).getPropertyValue("--f")||"#4f86b8",bm=f.M||(f.M={c:document.createElement("canvas")});GP=GP||[GEO.land,GEO.bord,GEO.riv,GEO.lake].map(d=>new Path2D(d));
- if(!bm.s||s/bm.s>1.5||bm.s/s>1.5||ctr[0]-W/2/s<bm.x||ctr[0]+W/2/s>bm.x+2*W/bm.s||ctr[1]-H/2/s<bm.y||ctr[1]+H/2/s>bm.y+2*H/bm.s){const m=bm.c,k=bm.s=s;bm.x=ctr[0]-W/s;bm.y=ctr[1]-H/s;m.width=Math.round(2*W*dp);m.height=Math.round(2*H*dp);
-  const q=m.getContext("2d");q.fillStyle="#e2ecf5";q.fillRect(0,0,m.width,m.height);q.setTransform(k*dp,0,0,k*dp,-bm.x*k*dp,-bm.y*k*dp);q.lineJoin=q.lineCap="round";
-  q.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--paper")||"#f5f8fb";q.fill(GP[0]);q.fillStyle="#e2ecf5";q.fill(GP[3]);q.lineWidth=1.3/k;q.strokeStyle="rgba(79,134,184,.6)";q.stroke(GP[0]);q.lineWidth=1/k;q.stroke(GP[3]);
-  q.lineWidth=Math.min(1.6,Math.max(.6,k/60))/k;q.strokeStyle="rgba(79,134,184,.5)";q.stroke(GP[2]);q.setLineDash([5/k,4/k]);q.lineWidth=1/k;q.strokeStyle="rgba(79,134,184,.4)";q.stroke(GP[1])}
- g.setTransform(1,0,0,1,0,0);g.fillStyle="#e2ecf5";g.fillRect(0,0,cv.width,cv.height);g.drawImage(bm.c,(bm.x-ctr[0])*s*dp+W/2*dp,(bm.y-ctr[1])*s*dp+H/2*dp,bm.c.width*s/bm.s,bm.c.height*s/bm.s);
+ // The outlines (sea a shade of the page's blue, land the page itself; coasts, rivers, lakes and borders in the drawings' blue) are
+ // drawn into an image twice the screen by a background thread, and again when the zoom has changed by a quarter or the view nears
+ // its edge; until the new image comes, the old one is scaled. Each frame only places the image, then draws the way on top.
+ const cv=f.firstChild,dp=Math.min(2,devicePixelRatio||1),dq=Math.min(1.5,dp);if(cv.width!=Math.round(W*dp)||cv.height!=Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
+ const g=cv.getContext("2d"),col=f.col||(f.col=getComputedStyle(f).getPropertyValue("--f")||"#4f86b8"),bm=f.M||(f.M={}),vx=W/2/s,vy=H/2/s;
+ if(!bm.pend&&(!bm.b||s/bm.s>1.25||bm.s/s>1.25||ctr[0]-vx<bm.x+.15*W/bm.s||ctr[0]+vx>bm.x+1.85*W/bm.s||ctr[1]-vy<bm.y+.15*H/bm.s||ctr[1]+vy>bm.y+1.85*H/bm.s)){
+  const rq={x:ctr[0]-W/s,y:ctr[1]-H/s,k:s*dq,w:Math.round(2*W*dq),h:Math.round(2*H*dq),paper:PAPER()},done=b=>{bm.b?.close?.();Object.assign(bm,{b,x:rq.x,y:rq.y,s,pend:0});f.dataset.t="";hopsSoon(root,bg,c)};
+  bm.pend=1;mapJob(rq,done)}
+ g.setTransform(1,0,0,1,0,0);g.fillStyle="#e2ecf5";g.fillRect(0,0,cv.width,cv.height);if(bm.b){const z=s*dp/(bm.s*dq);g.drawImage(bm.b,(bm.x-ctr[0])*s*dp+W/2*dp,(bm.y-ctr[1])*s*dp+H/2*dp,bm.b.width*z,bm.b.height*z)}
  g.setTransform(s*dp,0,0,s*dp,(W/2-ctr[0]*s)*dp,(H/2-ctr[1]*s)*dp);g.setLineDash([2/s,6/s]);g.lineCap="round";g.lineWidth=2/s;g.strokeStyle=col;g.globalAlpha=.35;
  const way=(t0,t1)=>{g.beginPath();for(let i=0;i<=40;i++){const q=qb(A,B,t0+(t1-t0)*i/40);i?g.lineTo(...q):g.moveTo(...q)}g.stroke()};way(0,1);g.setLineDash([]);g.globalAlpha=1;g.lineWidth=3.5/s;const e=RM.matches?1:u;if(e>0)way(0,e);
  // The street drawings of the places on the way: whole while large, faded out as they shrink to a dot.
